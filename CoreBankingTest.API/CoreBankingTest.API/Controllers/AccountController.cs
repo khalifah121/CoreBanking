@@ -1,5 +1,6 @@
 ﻿using CoreBankingTest.CORE.Interfaces;
 using CoreBankingTest.CORE.Models;
+using CoreBankingTest.CORE.ValueObjects;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CoreBankingTest.API.Controllers
@@ -20,22 +21,17 @@ namespace CoreBankingTest.API.Controllers
         [HttpGet]
         public IActionResult GetAllAccounts()
         {
-            var accounts = _accountRepository.GetAll();
+            var accounts = _accountRepository.GetAllAsync();
             return Ok(accounts);
         }
 
-        [HttpPost("create")]
-        public IActionResult CreateAnAccount([FromBody] AccountModel accounts)
-        {
-            _accountRepository.Add(accounts);
-            return Ok($"Account have been created");
-        }
+      
 
         [HttpGet("{id}")]
 
-        public IActionResult GetAccount(int id)
+        public IActionResult GetAccount(Guid id)
         {
-            var account = _accountRepository.GetById(id);
+            var account = AccountId.Create(id);
             if (account == null)
             {
                 return NotFound($"Account with the Id {id} not found");

@@ -1,4 +1,9 @@
 
+using CoreBankingTest.CORE.Interfaces;
+using CoreBankingTest.DAL.Data;
+using CoreBankingTest.DAL.Repositories;
+using Microsoft.EntityFrameworkCore;
+
 namespace CoreBankingTest.API
 {
     public class Program
@@ -10,9 +15,20 @@ namespace CoreBankingTest.API
             // Add services to the container.
 
             builder.Services.AddControllers();
+
+            builder.Services.AddDbContext<BankingDbContext>(options =>
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+            // Register repositories
+            builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+            builder.Services.AddScoped<IAccountRepository, AccountRepository>();
+            builder.Services.AddScoped<ITransactionRepository, TransactionRepository>();
+
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+         
 
             var app = builder.Build();
 

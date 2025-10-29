@@ -12,17 +12,18 @@ namespace CoreBankingTest.CORE.Interfaces
     public interface IAccountRepository
 
     {
-        Task<Account> GetByIdAsync(Guid accountid);
+        Task<Account> GetByIdAsync(AccountId accountid);
         Task<Account> GetByAccountNumberAsync(AccountNumber accountNumber);
 
-        Task <IEnumerable<Account>> GetByCustomerIdAsync(Guid customerId);
+        Task <IEnumerable<Account>> GetByCustomerIdAsync(CustomerId customerId);
+        Task<List<Account>> GetAllAsync();
         Task AddAsync(Account account);
         Task UpdateAsync(Account account);
         Task<bool> AccountNumberExistAsync(AccountNumber accountnumber);
 
 
-        AccountModel GetById(int id);
-        IEnumerable<AccountModel> GetAll();
-        void Add(AccountModel account);
+        //AccountModel GetById(int id);
+        //IEnumerable<AccountModel> GetAll();
+        //void Add(AccountModel account);
     }
 }

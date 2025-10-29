@@ -2,57 +2,70 @@
 using CoreBankingTest.CORE.Interfaces;
 using CoreBankingTest.CORE.Models;
 using CoreBankingTest.CORE.ValueObjects;
+using CoreBankingTest.DAL.Data;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace CoreBankingTest.DAL.Repositries
+namespace CoreBankingTest.DAL.Repositories
 {
     public class AccountRepository:IAccountRepository
     {
-        private readonly List<AccountModel> _accounts = new()
+
+
+        private readonly BankingDbContext _context;
+
+        public AccountRepository(BankingDbContext context)
         {
-            new AccountModel {Id =1 , Name ="Faizol Bola", Balance=5000 , Currency = "Naira"},
-
-            new AccountModel {Id =2, Name ="Gbemi Bola", Balance=5000 , Currency = "Dollar"}
-        };
-
-        public IEnumerable<AccountModel> GetAll() => _accounts;
-
-        public AccountModel GetById(int id) => _accounts.FirstOrDefault(a => a.Id == id);
-
-        public void Add(AccountModel account) => _accounts.Add(account);
-
-        public Task<Account> GetByIdAsync(Guid accountid)
-        {
-            throw new NotImplementedException();
+            _context = context;
         }
 
-        public Task<Account> GetByAccountNumberAsync(AccountNumber accountNumber)
+        public async Task<Account> GetByIdAsync (AccountId accountId)
         {
-            throw new NotImplementedException();
+            return await _context.Accounts.Include(a => a.Transactions)
+            .FirstOrDefaultAsync(a => a.AccountId == accountId);
         }
 
-        public Task<IEnumerable<Account>> GetByCustomerIdAsync(Guid customerId)
+        public async Task<Account> GetByAccountNumberAsync(AccountNumber accountNumber)
         {
-            throw new NotImplementedException();
+            return await _context.Accounts.Include(a => a.Transactions)
+            .FirstOrDefaultAsync(a => a.AccountNumber == accountNumber);
+        }
+        public async Task<IEnumerable<Account>> GetByCustomerIdAsync(CustomerId customerId)
+        {
+            return await _context.Accounts
+            .Where(a => a.CustomerId == customerId)
+            .Include(a => a.Transactions)
+            .ToListAsync();
         }
 
-        public Task AddAsync(Account account)
+        public async Task AddAsync(Account account)
         {
-            throw new NotImplementedException();
+            await _context.Accounts.AddAsync(account);
+        }
+        public async Task UpdateAsync(Account account)
+        {
+            _context.Accounts.Update(account);
+            await Task.CompletedTask;
+        }
+        public async Task<bool> AccountNumberExistAsync(AccountNumber accountNumber)
+        {
+            return await _context.Accounts
+            .AnyAsync(a => a.AccountNumber == accountNumber);
+        }
+        public async Task SaveChangesAsync()
+        {
+            await _context.SaveChangesAsync();
+        }
+        public async Task<List<Account>> GetAllAsync()
+        {
+            return await _context.Accounts
+            .Include(a => a.Transactions)
+            .ToListAsync();
         }
 
-        public Task UpdateAsync(Account account)
-        {
-            throw new NotImplementedException();
-        }
-
-        public Task<bool> AccountNumberExistAsync(AccountNumber accountnumber)
-        {
-            throw new NotImplementedException();
-        }
     }
 }
